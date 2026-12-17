@@ -1,0 +1,15 @@
+# 运行程序后生成的本地账户数据（含敏感信息，不应提交）
+bank_data.txt
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*.pyc
+
+# 虚拟环境
+venv/
+.venv/
+
+# IDE
+.idea/
+.vscode/
