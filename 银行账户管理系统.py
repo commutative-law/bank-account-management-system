@@ -1,3 +1,4 @@
+
 class BankAccount:
     def __init__(self, account_id, user_name, id_card_number, balance, frozen="False"):
         self.account_id = account_id
@@ -8,12 +9,10 @@ class BankAccount:
             self.frozen = True
         else:
             self.frozen = False
-
     def to_line(self):
         # 对象转为一行文本，用于保存到文件
         text_line =f"{self.account_id},{self.user_name},{self.id_card_number},{self.balance},{self.frozen}"
         return text_line
-
     @staticmethod
     def from_line(text_line):
         # 静态方法：不需要实例也可以调用
@@ -27,9 +26,9 @@ class BankAccount:
         new_frozen = part_list[4]
         return BankAccount(new_account_id, new_user_name, new_id_card_number, new_balance, new_frozen)
 
+
 class BankSystem():
     FILE_NAME = "bank_data.txt"# 即将存入的文件
-
     def __init__(self):
         self.account_list = []# 创建一个空列表储存对象
         self.load_from_file()# 文件启动时读取文件内容
@@ -71,8 +70,12 @@ class BankSystem():
                 return bankaccount
         return None
 
-    def create_account(self, account_id, user_name, id_card_number, balance):
+    def create_account(self):
         # 创建账户（对象）
+        account_id = input("账户号：")
+        user_name = input("用户名：")
+        id_card_number = input("身份证号：")
+        balance = float(input("开户余额："))
         result = self.get_account_by_id(account_id)# 判断该账户是否存在
         if result is not None:
             print("该账户号已经存在！")
@@ -83,8 +86,9 @@ class BankSystem():
         print("开户成功")
         return True
 
-    def delete_account(self, account_id):
+    def delete_account(self):
         #删除账户（对象）
+        account_id = input("要销户的账号：")
         bankaccount = self.get_account_by_id(account_id)# 判断该账户是否存在
         if bankaccount is None:
             print("账户不存在")
@@ -94,8 +98,10 @@ class BankSystem():
         print("销户成功")
         return True
 
-    def modify_account(self, account_id, new_user_name):
+    def modify_account(self):
         #修改账户信息（用户名）
+        account_id = input("账号：")
+        new_user_name = input("新用户名：")
         bankaccount = self.get_account_by_id(account_id)
         if bankaccount is None:
             print("账户不存在")
@@ -108,8 +114,26 @@ class BankSystem():
         print("信息修改成功")
         return True
 
-    def deposit(self, account_id, money):
+    def query_by_id(self):
+        search_key = input("输入账号查询：")
+        bankaccount = self.get_account_by_id(search_key)
+        if bankaccount is None:
+            print("没有找到该账户")
+            return
+        self.show_single(bankaccount)
+
+    def query_by_name(self):
+        search_key = input("输入用户名查询：")
+        bankaccount = self.get_account_by_name(search_key)
+        if bankaccount is None:
+            print("没有找到该账户")
+            return
+        self.show_single(bankaccount)
+
+    def deposit(self):
         #存款
+        account_id = input("账号：")
+        money = float(input("存款金额："))
         bankaccount = self.get_account_by_id(account_id)
         if bankaccount is None:
             print("账户不存在")
@@ -125,8 +149,10 @@ class BankSystem():
         print(f"存款成功，当前余额：{bankaccount.balance}")
         return True
 
-    def withdraw(self, account_id, money):
+    def withdraw(self):
         #取款
+        account_id = input("账号：")
+        money = float(input("取款金额："))
         bankaccount = self.get_account_by_id(account_id)
         if bankaccount is None:
             print("账户不存在")
@@ -145,8 +171,11 @@ class BankSystem():
         print(f"取款成功，当前余额：{bankaccount.balance}")
         return True
 
-    def transfer(self, from_account_id, to_account_id, money):
+    def transfer(self):
         # 转账，要求两个用户均存在于该系统
+        from_account_id = input("转出账号：")
+        to_account_id = input("转入账号：")
+        money = float(input("转账金额："))
         bankaccount_from = self.get_account_by_id(from_account_id)
         bankaccount_to = self.get_account_by_id(to_account_id)
         if bankaccount_from is None or bankaccount_to is None:
@@ -167,8 +196,9 @@ class BankSystem():
         print(f"转账完成，转出账户余额：{bankaccount_from.balance}")
         return True
 
-    def freeze_account(self, account_id):
+    def freeze_account(self):
         # 冻结账号
+        account_id = input("冻结账号：")
         bankaccount = self.get_account_by_id(account_id)
         if bankaccount is None:
             print("账户不存在")
@@ -178,8 +208,9 @@ class BankSystem():
         print("账户已冻结")
         return True
 
-    def unfreeze_account(self, account_id):
+    def unfreeze_account(self):
         # 解冻账号
+        account_id = input("解除冻结账号：")
         bankaccount = self.get_account_by_id(account_id)
         if bankaccount is None:
             print("账户不存在")
@@ -229,6 +260,7 @@ class BankSystem():
             self.show_single(bankaccount)
         return True
 
+
 def menu():
     #菜单
     print("\n===== 银行账户管理系统 =====")
@@ -247,6 +279,7 @@ def menu():
     choice = input("请输入选项：")
     return choice
 
+
 def main():
     bank_system = BankSystem()#建立一个对象（列表）
     while True:
@@ -255,43 +288,25 @@ def main():
             print("退出系统")
             break
         elif choice == "1":
-            account_id = input("账户号：")
-            user_name = input("用户名：")
-            id_card_number = input("身份证号：")
-            balance = float(input("开户余额："))
-            bank_system.create_account(account_id, user_name, id_card_number, balance)
+            bank_system.create_account()
         elif choice == "2":
-            account_id = input("要销户的账号：")
-            bank_system.delete_account(account_id)
+            bank_system.delete_account()
         elif choice == "3":
-            account_id = input("账号：")
-            new_user_name = input("新用户名：")
-            bank_system.modify_account(account_id, new_user_name)
+            bank_system.modify_account()
         elif choice == "4":
-            search_key = input("输入账号查询：")
-            bank_system.query(search_key, "id")
+            bank_system.query_by_id()
         elif choice == "5":
-            search_key = input("输入用户名查询：")
-            bank_system.query(search_key, "name")
+            bank_system.query_by_name()
         elif choice == "6":
-            account_id = input("账号：")
-            money = float(input("存款金额："))
-            bank_system.deposit(account_id, money)
+            bank_system.deposit()
         elif choice == "7":
-            account_id = input("账号：")
-            money = float(input("取款金额："))
-            bank_system.withdraw(account_id, money)
+            bank_system.withdraw()
         elif choice == "8":
-            from_account_id = input("转出账号：")
-            to_account_id = input("转入账号：")
-            money = float(input("转账金额："))
-            bank_system.transfer(from_account_id, to_account_id, money)
+            bank_system.transfer()
         elif choice == "9":
-            account_id = input("冻结账号：")
-            bank_system.freeze_account(account_id)
+            bank_system.freeze_account()
         elif choice == "10":
-            account_id = input("解除冻结账号：")
-            bank_system.unfreeze_account(account_id)
+            bank_system.unfreeze_account()
         elif choice == "11":
             bank_system.sort_by_balance()
         else:
